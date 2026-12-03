@@ -1,6 +1,8 @@
-DROP TABLE IF EXISTS public.flat_events;
+-- Incremental Idempotent Load theo ngày {{ run_date }} (Staging -> DELETE -> INSERT)
+-- Không DROP TABLE public.flat_events để bảo toàn toàn bộ dữ liệu lịch sử.
+DROP TABLE IF EXISTS stg_flat_events;
 
-CREATE TABLE public.flat_events AS
+CREATE TEMP TABLE stg_flat_events AS
 SELECT
   -- fix cols
   e.event_name::VARCHAR AS event_name,
@@ -264,6 +266,7 @@ SELECT
 FROM spectrum_db.bronze_events e
 LEFT JOIN e.user_properties up ON true
 LEFT JOIN e.event_params ep ON true
+WHERE e.event_date = '{{ run_date }}'
 GROUP BY
   e.event_name,
   e.event_date,
@@ -285,3 +288,11 @@ GROUP BY
   e.traffic_source.medium,
   e.traffic_source.source,
   e.event_value_in_usd;
+
+DELETE FROM public.flat_events
+WHERE event_date = TO_DATE('{{ run_date }}', 'YYYYMMDD');
+
+INSERT INTO public.flat_events
+SELECT * FROM stg_flat_events;
+
+DROP TABLE IF EXISTS stg_flat_events;
