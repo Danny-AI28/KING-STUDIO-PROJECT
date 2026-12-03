@@ -1,0 +1,22 @@
+cat << "EOF" > .github/workflows/start-vm2.yml
+name: Start VM2 (bi-monitoring-vm) at 07:00 AM VN
+
+on:
+  schedule:
+    # 00:00 UTC = 07:00 AM giờ Việt Nam
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  start-vm2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Start VM2
+        run: |
+          az vm start --resource-group <TEN_RESOURCE_GROUP_VM2> --name bi-monitoring-vm
+EOF
