@@ -1,24 +1,13 @@
-name: VM1 Auto Start and Stop Schedule
+name: Start VM2 (monitor-project) at 08:20 AM VN
 
 on:
   schedule:
-    # 01:20 UTC = 08:20 sáng giờ Việt Nam (Bật máy)
+    # 01:20 UTC = 08:20 AM giờ Việt Nam
     - cron: '20 1 * * *'
-    # 04:00 UTC = 11:00 trưa giờ Việt Nam (Tắt máy hoàn toàn để ngừng tính tiền)
-    - cron: '0 4 * * *'
   workflow_dispatch:
-    inputs:
-      action:
-        description: 'Chọn thao tác chạy thử ngay'
-        required: true
-        default: 'start'
-        type: choice
-        options:
-          - start
-          - stop
 
 jobs:
-  manage-vm:
+  start-vm2:
     runs-on: ubuntu-latest
     steps:
       - name: Azure Login
@@ -26,10 +15,5 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Start VM (08:20 VN)
-        if: github.event.schedule == '20 1 * * *' || github.event.inputs.action == 'start'
-        run: az vm start --resource-group jdeproject_group --name jde-project
-
-      - name: Deallocate VM (11:00 VN)
-        if: github.event.schedule == '0 4 * * *' || github.event.inputs.action == 'stop'
-        run: az vm deallocate --resource-group jdeproject_group --name jde-project
+      - name: Start VM2
+        run: az vm start --resource-group jdeproject_group --name monitor-project
