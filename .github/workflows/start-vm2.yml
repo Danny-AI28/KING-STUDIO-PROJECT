@@ -2,8 +2,8 @@ name: Start VM2 (monitor-project) at 07:00 AM VN
 
 on:
   schedule:
-    # 00:00 UTC = 07:00 AM giờ Việt Nam
-    - cron: '0 0 * * *'
+    # 00:00 UTC = 08:05 AM giờ Việt Nam
+    - cron: '5 1 * * *'
   workflow_dispatch:
 
 jobs:
