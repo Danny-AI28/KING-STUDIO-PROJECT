@@ -2,8 +2,8 @@ name: VM1 Auto Start and Stop Schedule
 
 on:
   schedule:
-    # 22:30 UTC = 05:30 sáng giờ Việt Nam (Bật máy)
-    - cron: '30 22 * * *'
+    # 22:30 UTC = 08:30 sáng giờ Việt Nam (Bật máy)
+    - cron: '5 1 * * *'
     # 04:00 UTC = 11:00 trưa giờ Việt Nam (Tắt máy hoàn toàn để ngừng tính tiền)
     - cron: '0 4 * * *'
   workflow_dispatch:
