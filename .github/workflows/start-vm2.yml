@@ -1,8 +1,8 @@
-name: Start VM2 (monitor-project) at 07:00 AM VN
+name: Start VM2 (monitor-project) at 08:05 AM VN
 
 on:
   schedule:
-    # 00:00 UTC = 08:05 AM giờ Việt Nam
+    # 01:05 UTC = 08:05 AM giờ Việt Nam
     - cron: '5 1 * * *'
   workflow_dispatch:
 
@@ -16,4 +16,4 @@ jobs:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Start VM2
-        run: az vm start --resource-group TEN_RESOURCE_GROUP_CUA_BAN --name monitor-project
+        run: az vm start --resource-group DIEN_RESOURCE_GROUP_CUA_VM2_VAO_DAY --name monitor-project
