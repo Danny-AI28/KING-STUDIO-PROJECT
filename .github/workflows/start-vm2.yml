@@ -2,10 +2,10 @@ name: Auto Start/Stop VM2 (monitor-project)
 
 on:
   schedule:
-    # 00:00 UTC = 07:00 AM giờ Việt Nam (Bật máy)
-    - cron: '0 0 * * *'
-    # 16:00 UTC = 23:00 PM giờ Việt Nam (Tắt máy)
-    - cron: '0 16 * * *'
+    # 00:15 UTC = 07:15 AM giờ Việt Nam (Bật máy)
+    - cron: '15 0 * * *'
+    # 16:15 UTC = 23:15 PM giờ Việt Nam (Tắt máy)
+    - cron: '15 16 * * *'
   workflow_dispatch:
     inputs:
       action:
