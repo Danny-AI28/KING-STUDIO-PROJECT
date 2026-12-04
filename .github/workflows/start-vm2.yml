@@ -1,5 +1,4 @@
-cat << "EOF" > .github/workflows/start-vm2.yml
-name: Start VM2 (bi-monitoring-vm) at 07:00 AM VN
+name: Start VM2 (monitor-project) at 07:00 AM VN
 
 on:
   schedule:
@@ -17,6 +16,4 @@ jobs:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Start VM2
-        run: |
-          az vm start --resource-group <TEN_RESOURCE_GROUP_VM2> --name bi-monitoring-vm
-EOF
+        run: az vm start --resource-group TEN_RESOURCE_GROUP_CUA_BAN --name monitor-project
