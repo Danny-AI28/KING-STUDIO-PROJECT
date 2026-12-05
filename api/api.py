@@ -13,8 +13,12 @@ app = FastAPI(
 API_KEY = os.getenv("API_KEY")
 
 
-def verify_api_key(x_api_key: str = Header(..., description="API Key xác thực")):
-    if not API_KEY or x_api_key != API_KEY:
+def verify_api_key(
+    x_api_key: Optional[str] = Header(None, description="API Key trong Header"),
+    api_key: Optional[str] = Query(None, description="API Key trên URL"),
+):
+    key = x_api_key or api_key
+    if not API_KEY or key != API_KEY:
         raise HTTPException(status_code=403, detail="Invalid or missing API Key")
 
 
