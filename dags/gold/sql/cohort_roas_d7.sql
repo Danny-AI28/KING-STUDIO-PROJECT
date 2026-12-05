@@ -118,3 +118,5 @@ LEFT JOIN ads_daily a
 
 DROP TABLE IF EXISTS gold.cohort_roas_d7;
 ALTER TABLE gold.cohort_roas_d7__staging RENAME TO cohort_roas_d7;
+
+GRANT SELECT ON TABLE gold.cohort_roas_d7 TO superset_user;

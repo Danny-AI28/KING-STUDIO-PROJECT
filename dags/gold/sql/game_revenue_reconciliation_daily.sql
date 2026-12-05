@@ -73,3 +73,6 @@ FULL OUTER JOIN ga4_agg g
   ON a.report_date = g.report_date
  AND a.game_name = g.game_name
  AND a.country_code = g.country_code;
+
+
+GRANT SELECT ON TABLE gold.game_revenue_reconciliation_daily TO superset_user;

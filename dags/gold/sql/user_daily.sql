@@ -77,3 +77,6 @@ SELECT
   ROUND((ad_revenue_usd + iap_revenue_usd) / NULLIF(dau, 0), 4) AS arpdau_usd,
   GETDATE() AS updated_at
 FROM base;
+
+GRANT SELECT ON TABLE gold.user_daily TO superset_user;
+

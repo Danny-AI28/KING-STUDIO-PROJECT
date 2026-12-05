@@ -45,3 +45,5 @@ SELECT
 FROM ads.fact_ad_country_daily
 WHERE report_date BETWEEN '{{ start_date }}' AND '{{ end_date }}'
 GROUP BY report_date, platform, country_code, campaign_id;
+
+GRANT SELECT ON TABLE gold.ua_roas_daily TO superset_user;
