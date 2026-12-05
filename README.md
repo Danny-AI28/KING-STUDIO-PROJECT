@@ -1,41 +1,43 @@
-# King Studio Data Platform: Marketing & User Behavior
+<div align="center">
 
-## 1. Bối cảnh
+# 🎮 KING STUDIO DATA PLATFORM
+### End-to-End Multi-Cloud Marketing & User Behavior Analytics Pipeline
 
-**King Studio** là studio mobile game vận hành 10 game (Candy Crush Saga, Soda Saga, Pet Rescue Saga, Farm Heroes Saga, Blossom Blast Saga, Bubble Witch 3 Saga, Diamond Diaries Saga, Jelly Saga, Solitaire, Friends Saga).
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Apache Airflow](https://img.shields.io/badge/Apache%20Airflow-3.x-017CEE?style=for-the-badge&logo=apacheairflow&logoColor=white)](https://airflow.apache.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![AWS S3](https://img.shields.io/badge/AWS%20S3-Data%20Lake-569A31?style=for-the-badge&logo=amazons3&logoColor=white)](https://aws.amazon.com/s3/)
+[![AWS Redshift](https://img.shields.io/badge/AWS%20Redshift-Data%20Warehouse-8C4FFF?style=for-the-badge&logo=amazonredshift&logoColor=white)](https://aws.amazon.com/redshift/)
+[![Azure VM](https://img.shields.io/badge/Azure%20VM-Compute%20Nodes-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white)](https://azure.microsoft.com/)
+[![Apache Superset](https://img.shields.io/badge/Apache%20Superset-BI%20Dashboard-20A7C9?style=for-the-badge&logo=apachesuperset&logoColor=white)](https://superset.apache.org/)
+[![Grafana](https://img.shields.io/badge/Grafana-Observability-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 
-Công ty có 2 nguồn dữ liệu chính, đang nằm rời rạc:
+*Nền tảng dữ liệu tập trung chuẩn hóa luồng thu hút người dùng (User Acquisition) và hành vi trong game (Product Analytics) cho hệ sinh thái 10 tựa game tại **King Studio**.*
 
-- **Marketing (User Acquisition):** mỗi ngày đội UA tiêu tiền quảng cáo trên Facebook Ads, TikTok Ads, Google Ads cho 10 game ở 14 quốc gia. Họ phải vào từng Ads Manager để xem chi phí, installs, CPI, ROAS.
-- **Hành vi người dùng (Product Analytics):** game gửi event qua Firebase / GA4 (`first_open`, `session_start`, `level_start`, `level_end`, `in_app_purchase`, `ad_impression`...). Dữ liệu nằm trong bảng GA4 export dạng nested nên người làm phân tích không truy vấn trực tiếp được.
+</div>
 
-**Vai trò của mình:** Data Engineer của đội Data Platform. Xây hệ thống ETL chạy tự động hằng ngày, gom 2 nguồn về BigQuery và chuẩn hoá thành các bảng sạch để các đội dùng chung.
+---
 
-## 2. Kiến trúc tổng quan
+## 📑 Mục lục (Table of Contents)
+1. [Bối cảnh & Bài toán nghiệp vụ](#1-bối-cảnh--bài-toán-nghiệp-vụ-business-context)
+2. [Kiến trúc hệ thống Multi-Cloud](#2-kiến-trúc-hệ-thống-multi-cloud-system-architecture)
+3. [Mô hình dữ liệu Medallion & Data Marts](#3-mô-hình-dữ-liệu-medallion--data-marts)
+4. [Hệ thống BI Dashboard & Giám sát vận hành](#4-hệ-thống-bi-dashboard--giám-sát-vận-hành)
+5. [Công nghệ sử dụng (Tech Stack)](#5-công-nghệ-sử-dụng-tech-stack)
+6. [Cấu trúc dự án (Repository Structure)](#6-cấu-trúc-dự-án-repository-structure)
+7. [Hướng dẫn cài đặt & Triển khai chi tiết (All-in-One Setup Guide)](#7-hướng-dẫn-cài-đặt--triển-khai-chi-tiết-all-in-one-setup-guide)
+8. [Vận hành tự động (CI/CD, Cron Schedule & FinOps)](#8-vận-hành-tự-động-cicd-cron-schedule--finops)
+9. [Kiểm soát chất lượng & Xử lý sự cố (Data Quality & Troubleshooting)](#9-kiểm-soát-chất-lượng--xử-lý-sự-cố-data-quality--troubleshooting)
 
-![Kiến trúc Medallion](images/medallion-architecture.png)
+---
 
-## 3. Output
+## 1. Bối cảnh & Bài toán nghiệp vụ (Business Context)
 
-Dữ liệu được lưu trên **BigQuery** theo 3 tầng Medallion, cập nhật mỗi ngày, sẵn sàng trước 08:30 sáng.
+**King Studio** vận hành danh mục **10 tựa game mobile** (*Candy Crush Saga, Soda Saga, Pet Rescue Saga, Farm Heroes Saga, Blossom Blast Saga, Bubble Witch 3 Saga, Diamond Diaries Saga, Jelly Saga, Solitaire, Friends Saga*) phủ sóng tại **14 quốc gia**. Trước khi xây dựng nền tảng này, dữ liệu doanh nghiệp gặp 2 điểm nghẽn lớn:
 
-| Tầng | Nội dung |
-|---|---|
-| **Bronze (raw)** | Dữ liệu thô từ Meta / TikTok / Google Ads API (JSON) và bảng event GA4 đã flatten |
-| **Silver (clean)** | Dữ liệu đã chuẩn hoá: quy đổi USD, dedup, ép kiểu, ghi idempotent bằng staging + MERGE. Ads gộp về 1 bảng `ads_unified`, event tách theo loại (`first_open`, `level_end`, `in_app_purchase`...) |
-| **Gold (mart)** | Bảng phục vụ phân tích: `ua_roas_daily` (chi phí, installs, CPI, ROAS theo game / nền tảng / quốc gia / campaign), `user_daily` (hành vi theo ngày), `cost_monitoring` |
+* **Phân mảnh dữ liệu Marketing (User Acquisition):** Đội ngũ UA chạy chiến dịch hằng ngày trên **Meta Ads, TikTok Ads và Google Ads**. Việc tổng hợp chi phí, lượt cài đặt (`Installs`), `CPI` và `ROAS` phải thao tác thủ công rời rạc trên từng Ads Manager.
+* **Dữ liệu hành vi phức tạp (Product Analytics):** Sự kiện người chơi từ **Firebase / GA4** (`first_open`, `session_start`, `level_start`, `level_end`, `in_app_purchase`, `ad_impression`...) nằm dưới dạng cấu trúc lồng nhau (`nested JSON/Parquet`), gây khó khăn khi truy vấn phân tích trực tiếp.
 
-Các bảng Marketing có 3 cấp chi tiết: `fact_campaign`, `fact_adset`, `fact_ad` (mỗi dòng = 1 đối tượng, 1 ngày).
-
-Ngoài dữ liệu, hệ thống còn có: lịch chạy tự động (Airflow), kiểm tra chất lượng dữ liệu, đối soát với Ads Manager và nhật ký vận hành 7 ngày.
-
-## 4. Tech stack
-
-| Lớp | Công nghệ |
-|---|---|
-| Nguồn dữ liệu | Meta Ads API, TikTok Ads API, Google Ads API, Firebase / GA4 export |
-| Orchestration | Apache Airflow 3 (Celery Executor, Redis, Postgres) |
-| Hạ tầng | GCP Compute Engine, Docker, Docker Compose |
-| Data Warehouse | Google BigQuery |
-| Ngôn ngữ | Python, SQL |
-| CI/CD | GitHub, GitHub Actions |
+### 🎯 Mục tiêu & Vai trò (Data Engineer — Data Platform Team)
+Xây dựng hệ thống **ETL/ELT tự động hóa hoàn toàn** theo kiến trúc **Multi-Cloud Med
