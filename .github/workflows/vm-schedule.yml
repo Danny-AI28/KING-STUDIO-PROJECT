@@ -1,15 +1,12 @@
 name: VM1 Auto Start and Stop Schedule
 
+# Lịch bật/tắt do cron-job.org gọi workflow_dispatch:
+# 05:30 VN -> start, 11:00 VN -> stop
 on:
-  schedule:
-    # 22:30 UTC = 05:30 sáng giờ Việt Nam (Bật máy)
-    - cron: '30 22 * * *'
-    # 04:00 UTC = 11:00 trưa giờ Việt Nam (Tắt máy hoàn toàn để ngừng tính tiền)
-    - cron: '0 4 * * *'
   workflow_dispatch:
     inputs:
       action:
-        description: 'Chọn thao tác chạy thử ngay'
+        description: 'Chọn thao tác'
         required: true
         default: 'start'
         type: choice
@@ -26,10 +23,10 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Start VM (05:30 VN)
-        if: github.event.schedule == '30 22 * * *' || github.event.inputs.action == 'start'
+      - name: Start VM
+        if: github.event.inputs.action == 'start'
         run: az vm start --resource-group jdeproject_group --name jde-project
 
-      - name: Deallocate VM (11:00 VN)
-        if: github.event.schedule == '0 4 * * *' || github.event.inputs.action == 'stop'
+      - name: Deallocate VM
+        if: github.event.inputs.action == 'stop'
         run: az vm deallocate --resource-group jdeproject_group --name jde-project
