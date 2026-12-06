@@ -26,10 +26,10 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Start VM2 (07:00 AM VN)
-        if: github.event.schedule == '0 0 * * *' || github.event.inputs.action == 'start'
+      - name: Start VM2 (07:15 AM VN)
+        if: github.event.schedule == '15 0 * * *' || github.event.inputs.action == 'start'
         run: az vm start --resource-group jdeproject_group --name monitor-project
 
-      - name: Deallocate VM2 (11:00 PM VN)
-        if: github.event.schedule == '0 16 * * *' || github.event.inputs.action == 'stop'
+      - name: Deallocate VM2 (11:15 PM VN)
+        if: github.event.schedule == '15 16 * * *' || github.event.inputs.action == 'stop'
         run: az vm deallocate --resource-group jdeproject_group --name monitor-project
