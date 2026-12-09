@@ -88,6 +88,7 @@ Triển khai bằng cấu hình tối ưu nhẹ (`docker-compose.light.yml` & `s
 | **🌐 Data Sources** | Meta Ads API, TikTok Ads API, Google Ads API, Firebase / **Google BigQuery** (GA4 Export) |
 | **🎼 Orchestration** | **Apache Airflow 3** (`CeleryExecutor`, `Postgres`, `Redis`, `Asset-triggered Scheduling`) |
 | **💾 Data Lake & Warehouse** | **AWS S3** (Parquet, Spectrum), **AWS Redshift** |
+| **⚡ Serving API** | **FastAPI**, **Uvicorn**, `psycopg2` Connection Pool (REST API & Swagger `/docs`, port `8000`) |
 | **📊 BI & Visualization** | **Apache Superset** (Custom Light Docker Deployment) |
 | **🚨 Alerting & Monitoring** | **Discord Webhooks**, **Prometheus**, **Grafana** |
 | **☁️ Cloud & Container** | **Microsoft Azure Virtual Machines** (`jde-project`, `monitor-project`), **Docker**, **Docker Compose** |
@@ -104,6 +105,11 @@ KING-STUDIO-PROJECT/
 │       ├── cd.yml                          # 🚀 CI/CD tự động deploy mã nguồn lên Azure VM
 │       ├── vm-schedule.yml                 # ⏰ Lịch bật/tắt tự động VM1 (Airflow Node)
 │       └── start-vm2.yml                   # ⏰ Lịch bật/tắt tự động VM2 (Superset & Monitoring Node)
+├── api/
+│   ├── api.py                              # ⚡ FastAPI REST endpoints (/api/v1/*) truy vấn 5 bảng Gold
+│   ├── database.py                         # 🔌 Connection pool (psycopg2) kết nối AWS Redshift (SSL)
+│   ├── Dockerfile                          # 🐳 Build image Python 3.12 cho service data-api (:8000)
+│   └── requirements.txt                    # 📦 Dependencies FastAPI, Uvicorn, psycopg2-binary, python-dotenv
 ├── config/
 │   ├── airflow.cfg                         # ⚙️ Cấu hình lõi cụm Apache Airflow 3
 │   └── jde_behavior_key.json               # 🔐 Google Service Account key (BigQuery GA4)
@@ -158,7 +164,7 @@ KING-STUDIO-PROJECT/
 │   ├── docker-compose.light.yml            # 🐳 Cấu hình chạy Apache Superset bản tối ưu nhẹ
 │   └── docker/pythonpath_dev/
 │       └── superset_config_docker_light.py # ⚙️ Tùy chỉnh cấu hình Superset Docker
-├── docker-compose.yaml                     # 🐳 Khởi chạy cụm Apache Airflow 3 (CeleryExecutor)
+├── docker-compose.yaml                     # 🐳 Khởi chạy cụm Apache Airflow 3 (CeleryExecutor) & FastAPI data-api
 ├── CUSTOMER_BEHAVIOR_OPTIMIZATION.md       # 📖 Tài liệu chi tiết tối ưu pipeline Customer Behavior
 └── README.md                               # 📖 Tài liệu tổng quan & hướng dẫn vận hành toàn hệ thống
 ```
