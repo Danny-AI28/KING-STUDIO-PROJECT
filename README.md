@@ -36,7 +36,7 @@ Xây dựng hệ thống **ETL/ELT tự động hóa hoàn toàn** theo kiến t
 
 ## 2. 🏗️ Kiến trúc hệ thống Multi-Cloud
 
-![Medallion Architecture](images/medallion-architecture.png)
+![King Studio Multi-Cloud Data Platform Architecture](images/king-studio-architecture.png)
 
 ### ☁️ Phân tách hạ tầng Compute & Storage
 Hệ thống tối ưu chi phí và hiệu năng bằng cách tách biệt các node tính toán trên **Microsoft Azure** với lớp lưu trữ/phân tích trên **AWS** và nguồn dữ liệu sự kiện trên **GCP BigQuery**:
@@ -151,7 +151,8 @@ KING-STUDIO-PROJECT/
 │   ├── raw/                                # 📦 Dữ liệu thô Ads (google.parquet, meta.parquet, tiktok.parquet)
 │   └── transform/                          # 📦 Dữ liệu đã chuẩn hóa (fact_ad_country_daily.parquet)
 ├── images/
-│   └── medallion-architecture.png          # 🖼️ Sơ đồ kiến trúc dữ liệu Medallion
+│   ├── king-studio-architecture.png        # 🖼️ Sơ đồ kiến trúc tổng thể Multi-Cloud & DevOps/Serving
+│   └── medallion-architecture.png          # 🖼️ Sơ đồ kiến trúc dữ liệu Medallion (cũ)
 ├── logs/                                   # 📝 Nhật ký thực thi của các Airflow DAGs
 ├── superset/
 │   ├── docker-compose.light.yml            # 🐳 Cấu hình chạy Apache Superset bản tối ưu nhẹ
