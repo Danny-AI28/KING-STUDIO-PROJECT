@@ -50,6 +50,6 @@ SELECT
 FROM with_window;
 
 DROP TABLE IF EXISTS gold.cost_monitoring;
-ALTER TABLE gold.cost_monitoring__staging RENAME TO cost_monitoring
+ALTER TABLE gold.cost_monitoring__staging RENAME TO cost_monitoring;
 
 GRANT SELECT ON TABLE gold.cost_monitoring TO superset_user;

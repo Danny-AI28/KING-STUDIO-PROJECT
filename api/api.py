@@ -2,12 +2,27 @@ import os
 from datetime import date
 from typing import Optional
 from fastapi import FastAPI, Depends, HTTPException, Header, Query
+from fastapi.middleware.cors import CORSMiddleware
 from database import query_redshift
+from superset_auth import SupersetAuthError, fetch_guest_token
 
 app = FastAPI(
     title="King Studio Data API",
-    description="API cung cấp dữ liệu Gold Mart từ Amazon Redshift",
+    description="API cung cấp dữ liệu Gold Mart từ Amazon Redshift & Superset Guest Token",
     version="1.0.0",
+)
+
+cors_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ALLOW_ORIGINS", "*").split(",")
+    if origin.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins or ["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 API_KEY = os.getenv("API_KEY")
@@ -20,6 +35,14 @@ def verify_api_key(
     key = x_api_key or api_key
     if not API_KEY or key != API_KEY:
         raise HTTPException(status_code=403, detail="Invalid or missing API Key")
+
+
+def verify_guest_token_access(
+    x_api_key: Optional[str] = Header(None, description="API Key trong Header"),
+    api_key: Optional[str] = Query(None, description="API Key trên URL"),
+):
+    if os.getenv("SUPERSET_GUEST_TOKEN_REQUIRE_API_KEY", "false").lower() == "true":
+        verify_api_key(x_api_key=x_api_key, api_key=api_key)
 
 
 def fetch_gold_table(
@@ -63,6 +86,45 @@ def fetch_gold_table(
 @app.get("/health", tags=["System"])
 def health_check():
     return {"status": "ok"}
+
+
+def _issue_superset_guest_token(dashboard_id: Optional[str]):
+    try:
+        return fetch_guest_token(dashboard_id=dashboard_id)
+    except PermissionError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    except SupersetAuthError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+
+
+@app.get(
+    "/api/v1/superset-guest-token",
+    dependencies=[Depends(verify_guest_token_access)],
+    tags=["Superset Embedded"],
+)
+def get_superset_guest_token(
+    dashboard_id: Optional[str] = Query(
+        None,
+        description="Embedded Dashboard UUID trong Superset (mặc định dùng SUPERSET_DEFAULT_DASHBOARD_ID)",
+    ),
+):
+    return _issue_superset_guest_token(dashboard_id)
+
+
+@app.post(
+    "/api/v1/superset-guest-token",
+    dependencies=[Depends(verify_guest_token_access)],
+    tags=["Superset Embedded"],
+)
+def post_superset_guest_token(
+    dashboard_id: Optional[str] = Query(
+        None,
+        description="Embedded Dashboard UUID trong Superset (mặc định dùng SUPERSET_DEFAULT_DASHBOARD_ID)",
+    ),
+):
+    return _issue_superset_guest_token(dashboard_id)
 
 
 @app.get("/api/v1/revenue", dependencies=[Depends(verify_api_key)], tags=["Gold Marts"])

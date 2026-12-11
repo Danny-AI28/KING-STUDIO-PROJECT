@@ -3,7 +3,6 @@ import glob
 import time
 import shutil
 import logging
-from pyarrow import parquet as pq
 import boto3
 
 logger = logging.getLogger(__name__)
@@ -24,7 +23,7 @@ def load_all_to_s3_bronze(in_dir: str, run_date: str):
     )
 
     # Tìm các file parquet vừa được extract ở local
-    paths = sorted(glob.glob(f"{in_dir}/*.parquet"))
+    paths = sorted(glob.glob(os.path.join(in_dir, f"*{run_date}*.parquet")))
     if not paths:
         logger.info(f"Không có dữ liệu mới cho ngày {run_date} để nạp lên Bronze.")
         return []
@@ -63,7 +62,7 @@ def load_all_to_s3_bronze(in_dir: str, run_date: str):
 
         except Exception as e:
             logger.error(f"Lỗi khi đẩy file {filename} lên S3 Bronze: {e}")
-            raise e
+            raise 
 
     logger.info(f"Hoàn tất! Đã append {len(loaded_files)} file an toàn vào tầng Bronze.")
     return loaded_files
